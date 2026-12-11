@@ -254,3 +254,119 @@ dash.calc('org_mes', {
     return calidad.filter((m) => m.mes >= (p.desde || '0000') && m.mes <= (p.hasta || '9999')).map((m) => ({ mes: m.mes, relatos: c.get(m.mes) || 0, estado: m.estado }));
   },
 });
+
+// ---- Sección 8, pestaña «Mapa por organización» ----
+// Selección: parámetro org_sel (una organización tal como viene en los datos, sin agrupaciones fijas, o "__todas__" =
+// todas las nombradas). Si no hay parámetro, o la organización no aparece en la selección, se usa la de más relatos.
+dash.calc('org_opciones', {
+  inputs: ['hf', 'organizaciones'],
+  title: 'Organizaciones disponibles para el mapa',
+  description: 'Organizaciones nombradas en los relatos de la selección, con su número de relatos, más la opción de verlas todas juntas.',
+  fn: (hf, organizaciones) => {
+    const ids = new Set(hf.map((r) => r.rid));
+    const og = organizaciones.filter((o) => ids.has(o.rid) && o.item !== 'Organización mencionada sin nombre');
+    const n = (f) => new Set(og.filter(f).map((o) => o.rid)).size;
+    const indiv = [...d3.rollup(og, (v) => new Set(v.map((o) => o.rid)).size, (o) => o.item)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => ({ clave: k, organizacion: k, relatos: v }));
+    return [{ clave: '__todas__', organizacion: 'Todas las organizaciones nombradas', relatos: n(() => true) }, ...indiv];
+  },
+});
+
+dash.calc('org_fen', {
+  inputs: ['hf', 'organizaciones', 'etiquetas', 'org_opciones'],
+  title: 'Fenómenos asociados a la organización',
+  description: 'Fenómenos (confianza ≥ 0,5) en los relatos donde se nombra la organización elegida para el mapa.',
+  fn: (hf, organizaciones, etiquetas, opciones) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const ids = new Set(hf.map((r) => r.rid));
+    const match = clave === '__todas__' ? () => true : (o) => o.item === clave;
+    const rids = new Set(organizaciones.filter((o) => ids.has(o.rid) && o.item !== 'Organización mencionada sin nombre' && match(o)).map((o) => o.rid));
+    const et = etiquetas.filter((e) => rids.has(e.rid) && e.nivel === 'fenómeno' && e.confianza >= 0.5);
+    return [...d3.rollup(et, (v) => new Set(v.map((e) => e.rid)).size, (e) => e.item)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([f, v]) => ({ fenomeno: f, relatos: v, pct: rids.size ? v / rids.size : 0 }));
+  },
+});
+
+// Relatos de la organización elegida, con su territorio y fenómenos; base de las zonas, municipios y resumen.
+dash.calc('org_rel', {
+  inputs: ['hf', 'organizaciones', 'etiquetas', 'org_opciones', 'org_fen'],
+  title: 'Relatos de la organización elegida',
+  description: 'Un registro por relato donde se nombra la organización elegida: territorio y si tiene el fenómeno elegido.',
+  fn: (hf, organizaciones, etiquetas, opciones, fenes) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const vista = p.org_vista === 'impacto' ? 'impacto' : 'densidad';
+    const fen = p.org_fen === '__pred__' || fenes.some((f) => f.fenomeno === p.org_fen) ? p.org_fen
+      : ((fenes[0] || {}).fenomeno || null);
+    const byId = new Map(hf.map((r) => [r.rid, r]));
+    const match = clave === '__todas__' ? () => true : (o) => o.item === clave;
+    const rids = [...new Set(organizaciones.filter((o) => byId.has(o.rid) && o.item !== 'Organización mencionada sin nombre' && match(o)).map((o) => o.rid))].sort((a, b) => a - b);
+    const ridSet = new Set(rids);
+    const fenR = d3.group(etiquetas.filter((e) => ridSet.has(e.rid) && e.nivel === 'fenómeno' && e.confianza >= 0.5), (e) => e.rid);
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    return rids.map((rid) => {
+      const h = byId.get(rid);
+      const fs = [...new Set((fenR.get(rid) || []).map((e) => e.item))].sort((a, b) => rango.get(a) - rango.get(b));
+      return { rid, clave, vista, fen_elegido: fen, dpto_cod: h.dpto_cod || null, dpto: h.dpto_cod ? h.dpto : null,
+        mpio_cod: h.mpio_cod || null, mpio: h.mpio_cod ? h.mpio : null, lat: h.lat ?? null, lon: h.lon ?? null,
+        fenomenos: fs.join('; '), con_fen: vista === 'impacto' && fen && fen !== '__pred__' ? (fs.includes(fen) ? 1 : 0) : null };
+    });
+  },
+});
+
+dash.calc('org_zonas', {
+  inputs: ['org_rel', 'hf', 'org_fen'],
+  title: 'Zonas de concentración de la organización',
+  description: 'Por departamento: relatos donde se nombra la organización elegida, su participación, relatos con el fenómeno elegido y fenómeno predominante.',
+  fn: (rel, hf, fenes) => {
+    const tot = rel.length;
+    const porDpto = d3.rollup(hf.filter((r) => r.dpto_cod), (v) => v.length, (r) => r.dpto_cod);
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    const top = (arr, k) => [...d3.rollup(arr, (v) => v.length, (x) => x)].sort((a, b) => b[1] - a[1] || (rango.get(a[0]) ?? 99) - (rango.get(b[0]) ?? 99) || String(a[0]).localeCompare(String(b[0])));
+    return [...d3.group(rel.filter((r) => r.dpto_cod), (r) => r.dpto_cod)].map(([cod, v]) => {
+      const fs = top(v.flatMap((r) => (r.fenomenos ? r.fenomenos.split('; ') : [])));
+      const ms = top(v.filter((r) => r.mpio).map((r) => r.mpio));
+      const nf = v[0].con_fen == null ? null : d3.sum(v, (r) => r.con_fen);
+      return { dpto_cod: cod, dpto: v[0].dpto, relatos: v.length, pct_org: tot ? v.length / tot : 0,
+        relatos_dpto: porDpto.get(cod) || 0, pct_dpto: porDpto.get(cod) ? v.length / porDpto.get(cod) : null,
+        fenomeno: v[0].fen_elegido, relatos_fen: nf, pct_fen: nf == null ? null : nf / v.length,
+        fen_predominante: fs.length ? fs[0][0] : 'Sin fenómeno identificado',
+        fenomenos: fs.slice(0, 3).map(([k, n]) => `${k} (${n})`).join('; ') || 'Sin fenómeno identificado',
+        municipios: ms.slice(0, 3).map(([k, n]) => `${k} (${n})`).join('; ') || 'Sin municipio identificado' };
+    }).sort((a, b) => (b.relatos_fen ?? 0) - (a.relatos_fen ?? 0) || b.relatos - a.relatos || a.dpto.localeCompare(b.dpto));
+  },
+});
+
+dash.calc('org_mpios', {
+  inputs: ['org_rel', 'org_fen'],
+  title: 'Municipios de la organización',
+  description: 'Por municipio (cabecera DIVIPOLA): relatos donde se nombra la organización elegida y relatos con el fenómeno elegido.',
+  fn: (rel, fenes) => {
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    return [...d3.group(rel.filter((r) => r.mpio_cod && r.lat != null), (r) => r.mpio_cod)].map(([cod, v]) => {
+      const fs = [...d3.rollup(v.flatMap((r) => (r.fenomenos ? r.fenomenos.split('; ') : [])), (x) => x.length, (x) => x)]
+        .sort((a, b) => b[1] - a[1] || rango.get(a[0]) - rango.get(b[0]));
+      return { mpio_cod: cod, mpio: v[0].mpio, dpto: v[0].dpto, lat: v[0].lat, lon: v[0].lon, relatos: v.length,
+        relatos_fen: v[0].con_fen == null ? null : d3.sum(v, (r) => r.con_fen), fen_predominante: fs.length ? fs[0][0] : 'Sin fenómeno identificado' };
+    }).sort((a, b) => b.relatos - a.relatos || a.mpio_cod.localeCompare(b.mpio_cod));
+  },
+});
+
+dash.calc('org_mapa_kpi', {
+  inputs: ['org_rel', 'org_opciones'],
+  title: 'Resumen del mapa por organización',
+  description: 'Relatos de la organización elegida, cuántos tienen territorio identificado y en cuántos aparece el fenómeno elegido.',
+  fn: (rel, opciones) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const o = opciones.find((x) => x.clave === clave) || {};
+    const conT = rel.filter((r) => r.dpto_cod);
+    const fen = rel.length ? rel[0].fen_elegido : null;
+    return [{ clave: clave || null, organizacion: o.organizacion || null, vista: p.org_vista === 'impacto' ? 'impacto' : 'densidad', fenomeno: fen,
+      relatos: rel.length, con_territorio: conT.length, sin_territorio: rel.length - conT.length,
+      dptos: new Set(conT.map((r) => r.dpto_cod)).size, mpios: new Set(rel.filter((r) => r.mpio_cod).map((r) => r.mpio_cod)).size,
+      relatos_fen: rel.length && rel[0].con_fen != null ? d3.sum(rel, (r) => r.con_fen) : null }];
+  },
+});

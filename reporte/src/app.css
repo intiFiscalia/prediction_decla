@@ -12,6 +12,9 @@
 .gic-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
 .gic-tabs button { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: 8px 10px; cursor: pointer; }
 .gic-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.gic-subtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--cds-gap-sm) 0 var(--cds-gap-md); }
+.gic-subtabs button { font: inherit; font-size: var(--cds-font-size-caption); background: var(--color-panel); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.gic-subtabs button[aria-selected="true"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
 .gic-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
 .gic-sec h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
 .gic-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); margin: var(--cds-gap-md) 0; }
@@ -20,6 +23,9 @@
 .gic-kv { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .gic-ks { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .gic-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.gic [hidden] { display: none !important; }
+.gic-grid-mapa { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+@media (min-width: 900px) { .gic-grid-mapa { grid-template-columns: 2fr 3fr; } }
 .gic-chart { position: relative; min-height: 220px; width: 100%; }
 .gic-tall { min-height: 360px; }
 .gic-map { min-height: 380px; }
@@ -56,6 +62,6 @@
 .gic-answer { max-width: 34em; margin: var(--cds-gap-md) 0; border-left: 4px solid var(--gic-o3); }
 .gic-sec { margin-bottom: var(--cds-gap-xl); }
 @media print {
-  .gic-tabs, .gic-filters button { display: none; }
+  .gic-tabs, .gic-subtabs, .gic-filters button { display: none; }
   .gic-sec { break-before: page; }
 }

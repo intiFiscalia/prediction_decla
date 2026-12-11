@@ -32,6 +32,9 @@ body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 .gic-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-md) 0 var(--cds-gap-lg); }
 .gic-tabs button { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: 8px 10px; cursor: pointer; }
 .gic-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.gic-subtabs { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--cds-gap-sm) 0 var(--cds-gap-md); }
+.gic-subtabs button { font: inherit; font-size: var(--cds-font-size-caption); background: var(--color-panel); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.gic-subtabs button[aria-selected="true"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
 .gic-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
 .gic-sec h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
 .gic-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); margin: var(--cds-gap-md) 0; }
@@ -40,6 +43,9 @@ body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 .gic-kv { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .gic-ks { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .gic-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.gic [hidden] { display: none !important; }
+.gic-grid-mapa { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+@media (min-width: 900px) { .gic-grid-mapa { grid-template-columns: 2fr 3fr; } }
 .gic-chart { position: relative; min-height: 220px; width: 100%; }
 .gic-tall { min-height: 360px; }
 .gic-map { min-height: 380px; }
@@ -76,7 +82,7 @@ body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 .gic-answer { max-width: 34em; margin: var(--cds-gap-md) 0; border-left: 4px solid var(--gic-o3); }
 .gic-sec { margin-bottom: var(--cds-gap-xl); }
 @media print {
-  .gic-tabs, .gic-filters button { display: none; }
+  .gic-tabs, .gic-subtabs, .gic-filters button { display: none; }
   .gic-sec { break-before: page; }
 }
 </style></head><body>
@@ -358,27 +364,55 @@ body { margin:0; background:var(--color-bg); color:var(--color-fg); }
   <section class="gic-sec" id="organizaciones" data-sec hidden>
     <h2>8 · Organizaciones criminales identificadas</h2>
     <p class="gic-lead2">Organizaciones registradas en <i>GrupoEstructura</i>/<i>Estructura</i> o nombradas en el relato (reglas, confianza 0,6–0,8). Una mención no prueba pertenencia ni responsabilidad.</p>
-    <div class="gic-kpis">
-      <div class="gic-card" id="org-k1"><div class="gic-kl">Relatos con organización nombrada</div><div class="gic-kv" data-draw="o_rel" data-source="org_kpi" data-field="relatos_nombrada" data-row="0">—</div><div class="gic-ks"><span data-draw="o_pct" data-source="org_kpi" data-field="pct_nombrada" data-row="0">—</span> de los relatos</div></div>
-      <div class="gic-card" id="org-k2"><div class="gic-kl">Organizaciones distintas</div><div class="gic-kv" data-draw="o_dist" data-source="org_kpi" data-field="orgs_distintas" data-row="0">—</div><div class="gic-ks">Sin contar menciones genéricas</div></div>
-      <div class="gic-card" id="org-k3"><div class="gic-kl">Con vínculo transnacional</div><div class="gic-kv" data-draw="o_trans" data-source="org_kpi" data-field="pct_transnacional" data-row="0">—</div><div class="gic-ks">Organización transnacional o país extranjero</div></div>
-      <div class="gic-card" id="org-k4"><div class="gic-kl">Solo identificadas en el relato</div><div class="gic-kv" data-draw="o_regla" data-source="org_kpi" data-field="pct_solo_relato" data-row="0">—</div><div class="gic-ks">No registradas en la estructura</div></div>
-      <div class="gic-card" id="org-k5"><div class="gic-kl">Concentración (3 principales)</div><div class="gic-kv" data-draw="o_top3" data-source="org_kpi" data-field="pct_top3" data-row="0">—</div><div class="gic-ks">De los relatos con organización nombrada</div></div>
+    <nav class="gic-subtabs" role="tablist" aria-label="Vistas de organizaciones" data-subtabs>
+      <button type="button" role="tab" data-subtab="org-resumen">Resumen</button>
+      <button type="button" role="tab" data-subtab="org-mapa-panel">Mapa por organización</button>
+    </nav>
+    <div id="org-resumen" role="tabpanel" data-subsec>
+      <div class="gic-kpis">
+        <div class="gic-card" id="org-k1"><div class="gic-kl">Relatos con organización nombrada</div><div class="gic-kv" data-draw="o_rel" data-source="org_kpi" data-field="relatos_nombrada" data-row="0">—</div><div class="gic-ks"><span data-draw="o_pct" data-source="org_kpi" data-field="pct_nombrada" data-row="0">—</span> de los relatos</div></div>
+        <div class="gic-card" id="org-k2"><div class="gic-kl">Organizaciones distintas</div><div class="gic-kv" data-draw="o_dist" data-source="org_kpi" data-field="orgs_distintas" data-row="0">—</div><div class="gic-ks">Sin contar menciones genéricas</div></div>
+        <div class="gic-card" id="org-k3"><div class="gic-kl">Con vínculo transnacional</div><div class="gic-kv" data-draw="o_trans" data-source="org_kpi" data-field="pct_transnacional" data-row="0">—</div><div class="gic-ks">Organización transnacional o país extranjero</div></div>
+        <div class="gic-card" id="org-k4"><div class="gic-kl">Solo identificadas en el relato</div><div class="gic-kv" data-draw="o_regla" data-source="org_kpi" data-field="pct_solo_relato" data-row="0">—</div><div class="gic-ks">No registradas en la estructura</div></div>
+        <div class="gic-card" id="org-k5"><div class="gic-kl">Concentración (3 principales)</div><div class="gic-kv" data-draw="o_top3" data-source="org_kpi" data-field="pct_top3" data-row="0">—</div><div class="gic-ks">De los relatos con organización nombrada</div></div>
+      </div>
+      <div class="gic-legend">
+        <span><i class="sw" style="background:var(--gic-o1)"></i>registrado</span>
+        <span><i class="sw" style="background:var(--gic-o2)"></i>extraído_regla</span>
+      </div>
+      <h3 id="org-bar-t">Relatos por organización y origen</h3>
+      <div class="gic-chart gic-tall" id="org-bar" data-draw="org_bar" data-source="orgs"></div>
+      <div class="gic-grid2">
+        <div><h3 id="org-tipo-t">Por tipología</h3><div class="gic-chart" id="org-tipo" data-draw="org_tipo" data-source="org_tipo"></div></div>
+        <div><h3 id="org-mes-t">Relatos con organización nombrada, por mes</h3><div class="gic-chart" id="org-mes" data-draw="org_mes" data-source="org_mes"></div></div>
+      </div>
+      <h3 id="org-tabla-t">Perfil por organización</h3>
+      <div class="gic-scroll"><table class="gic-table" id="org-tabla" data-source="orgs" data-row-key="organizacion">
+        <thead><tr><th data-field="organizacion">Organización</th><th data-field="tipologia">Tipología</th><th data-field="relatos">Relatos</th><th data-field="conf_media">Confianza media</th><th data-field="pct_genera">% genera caso</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="territorios">Territorios</th><th data-field="mecanismos">Mecanismos</th><th data-field="periodo">Periodo</th></tr></thead>
+        <tbody data-draw="org_tabla"></tbody></table></div>
+  
     </div>
-    <div class="gic-legend">
-      <span><i class="sw" style="background:var(--gic-o1)"></i>registrado</span>
-      <span><i class="sw" style="background:var(--gic-o2)"></i>extraído_regla</span>
+    <div id="org-mapa-panel" role="tabpanel" data-subsec hidden>
+      <p class="gic-note">Muestra en qué zonas se concentran los relatos donde se nombra la organización elegida. Se ubica cada relato en el lugar de los hechos registrado (o, si falta, el que se identificó en el texto). Aplican los filtros de periodo y territorio de arriba. Son pocos relatos por organización: una zona con 1 o 2 relatos no indica por sí sola presencia de la organización, y una zona vacía no indica ausencia.</p>
+      <div class="gic-filters">
+        <label>Organización criminal <select class="dash-select" data-draw="sel_org_mapa" aria-label="Organización criminal" data-source="org_opciones"></select></label>
+        <label>Visualización <select class="dash-select" id="sel-org-vista" aria-label="Visualización del mapa">
+          <option value="densidad">Densidad de la organización</option><option value="impacto">Impacto del fenómeno asociado</option>
+        </select></label>
+        <label id="org-fen-lbl" hidden>Fenómeno asociado <select class="dash-select" data-draw="sel_org_fen" aria-label="Fenómeno asociado" data-source="org_fen"></select></label>
+      </div>
+      <p class="gic-note" id="org-vista-densidad"><b>Densidad:</b> el color de cada departamento indica cuántos relatos nombran a la organización (más oscuro = más relatos); los círculos son los municipios, del tamaño de su número de relatos.</p>
+      <p class="gic-note" id="org-vista-impacto" hidden><b>Impacto del fenómeno:</b> el color indica en cuántos relatos de la organización aparece además el fenómeno elegido, por departamento; los círculos son los municipios. Con «Fenómeno predominante en cada zona», el color muestra cuál es el fenómeno más frecuente entre los relatos de la organización en cada departamento.</p>
+      <p class="gic-note" data-draw="org_mapa_res" data-source="org_mapa_kpi">—</p>
+      <div class="gic-grid-mapa">
+        <div><h3 id="org-mapa-t">Mapa de concentración</h3><div class="gic-chart gic-map" id="org-mapa" data-draw="org_mapa" data-source="org_zonas org_mpios geo"></div></div>
+        <div><h3 id="org-zonas-t">Zonas con más relatos</h3>
+          <div class="gic-scroll"><table class="gic-table" id="org-zonas" data-source="org_zonas" data-row-key="dpto_cod">
+            <thead><tr><th data-field="dpto">Departamento</th><th data-field="relatos">Relatos con la organización</th><th data-field="pct_org">% de la organización</th><th data-field="relatos_fen" id="org-zonas-fen" hidden>Con el fenómeno elegido</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="municipios">Municipios</th></tr></thead>
+            <tbody data-draw="org_zonas_tabla"></tbody></table></div>
+        </div>
+      </div>
     </div>
-    <h3 id="org-bar-t">Relatos por organización y origen</h3>
-    <div class="gic-chart gic-tall" id="org-bar" data-draw="org_bar" data-source="orgs"></div>
-    <div class="gic-grid2">
-      <div><h3 id="org-tipo-t">Por tipología</h3><div class="gic-chart" id="org-tipo" data-draw="org_tipo" data-source="org_tipo"></div></div>
-      <div><h3 id="org-mes-t">Relatos con organización nombrada, por mes</h3><div class="gic-chart" id="org-mes" data-draw="org_mes" data-source="org_mes"></div></div>
-    </div>
-    <h3 id="org-tabla-t">Perfil por organización</h3>
-    <div class="gic-scroll"><table class="gic-table" id="org-tabla" data-source="orgs" data-row-key="organizacion">
-      <thead><tr><th data-field="organizacion">Organización</th><th data-field="tipologia">Tipología</th><th data-field="relatos">Relatos</th><th data-field="conf_media">Confianza media</th><th data-field="pct_genera">% genera caso</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="territorios">Territorios</th><th data-field="mecanismos">Mecanismos</th><th data-field="periodo">Periodo</th></tr></thead>
-      <tbody data-draw="org_tabla"></tbody></table></div>
   </section>
 
   <details class="gic-det" id="notas"><summary>Fuente, método y limitaciones</summary>
@@ -878,6 +912,122 @@ dash.calc('org_mes', {
     return calidad.filter((m) => m.mes >= (p.desde || '0000') && m.mes <= (p.hasta || '9999')).map((m) => ({ mes: m.mes, relatos: c.get(m.mes) || 0, estado: m.estado }));
   },
 });
+
+// ---- Sección 8, pestaña «Mapa por organización» ----
+// Selección: parámetro org_sel (una organización tal como viene en los datos, sin agrupaciones fijas, o "__todas__" =
+// todas las nombradas). Si no hay parámetro, o la organización no aparece en la selección, se usa la de más relatos.
+dash.calc('org_opciones', {
+  inputs: ['hf', 'organizaciones'],
+  title: 'Organizaciones disponibles para el mapa',
+  description: 'Organizaciones nombradas en los relatos de la selección, con su número de relatos, más la opción de verlas todas juntas.',
+  fn: (hf, organizaciones) => {
+    const ids = new Set(hf.map((r) => r.rid));
+    const og = organizaciones.filter((o) => ids.has(o.rid) && o.item !== 'Organización mencionada sin nombre');
+    const n = (f) => new Set(og.filter(f).map((o) => o.rid)).size;
+    const indiv = [...d3.rollup(og, (v) => new Set(v.map((o) => o.rid)).size, (o) => o.item)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => ({ clave: k, organizacion: k, relatos: v }));
+    return [{ clave: '__todas__', organizacion: 'Todas las organizaciones nombradas', relatos: n(() => true) }, ...indiv];
+  },
+});
+
+dash.calc('org_fen', {
+  inputs: ['hf', 'organizaciones', 'etiquetas', 'org_opciones'],
+  title: 'Fenómenos asociados a la organización',
+  description: 'Fenómenos (confianza ≥ 0,5) en los relatos donde se nombra la organización elegida para el mapa.',
+  fn: (hf, organizaciones, etiquetas, opciones) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const ids = new Set(hf.map((r) => r.rid));
+    const match = clave === '__todas__' ? () => true : (o) => o.item === clave;
+    const rids = new Set(organizaciones.filter((o) => ids.has(o.rid) && o.item !== 'Organización mencionada sin nombre' && match(o)).map((o) => o.rid));
+    const et = etiquetas.filter((e) => rids.has(e.rid) && e.nivel === 'fenómeno' && e.confianza >= 0.5);
+    return [...d3.rollup(et, (v) => new Set(v.map((e) => e.rid)).size, (e) => e.item)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([f, v]) => ({ fenomeno: f, relatos: v, pct: rids.size ? v / rids.size : 0 }));
+  },
+});
+
+// Relatos de la organización elegida, con su territorio y fenómenos; base de las zonas, municipios y resumen.
+dash.calc('org_rel', {
+  inputs: ['hf', 'organizaciones', 'etiquetas', 'org_opciones', 'org_fen'],
+  title: 'Relatos de la organización elegida',
+  description: 'Un registro por relato donde se nombra la organización elegida: territorio y si tiene el fenómeno elegido.',
+  fn: (hf, organizaciones, etiquetas, opciones, fenes) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const vista = p.org_vista === 'impacto' ? 'impacto' : 'densidad';
+    const fen = p.org_fen === '__pred__' || fenes.some((f) => f.fenomeno === p.org_fen) ? p.org_fen
+      : ((fenes[0] || {}).fenomeno || null);
+    const byId = new Map(hf.map((r) => [r.rid, r]));
+    const match = clave === '__todas__' ? () => true : (o) => o.item === clave;
+    const rids = [...new Set(organizaciones.filter((o) => byId.has(o.rid) && o.item !== 'Organización mencionada sin nombre' && match(o)).map((o) => o.rid))].sort((a, b) => a - b);
+    const ridSet = new Set(rids);
+    const fenR = d3.group(etiquetas.filter((e) => ridSet.has(e.rid) && e.nivel === 'fenómeno' && e.confianza >= 0.5), (e) => e.rid);
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    return rids.map((rid) => {
+      const h = byId.get(rid);
+      const fs = [...new Set((fenR.get(rid) || []).map((e) => e.item))].sort((a, b) => rango.get(a) - rango.get(b));
+      return { rid, clave, vista, fen_elegido: fen, dpto_cod: h.dpto_cod || null, dpto: h.dpto_cod ? h.dpto : null,
+        mpio_cod: h.mpio_cod || null, mpio: h.mpio_cod ? h.mpio : null, lat: h.lat ?? null, lon: h.lon ?? null,
+        fenomenos: fs.join('; '), con_fen: vista === 'impacto' && fen && fen !== '__pred__' ? (fs.includes(fen) ? 1 : 0) : null };
+    });
+  },
+});
+
+dash.calc('org_zonas', {
+  inputs: ['org_rel', 'hf', 'org_fen'],
+  title: 'Zonas de concentración de la organización',
+  description: 'Por departamento: relatos donde se nombra la organización elegida, su participación, relatos con el fenómeno elegido y fenómeno predominante.',
+  fn: (rel, hf, fenes) => {
+    const tot = rel.length;
+    const porDpto = d3.rollup(hf.filter((r) => r.dpto_cod), (v) => v.length, (r) => r.dpto_cod);
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    const top = (arr, k) => [...d3.rollup(arr, (v) => v.length, (x) => x)].sort((a, b) => b[1] - a[1] || (rango.get(a[0]) ?? 99) - (rango.get(b[0]) ?? 99) || String(a[0]).localeCompare(String(b[0])));
+    return [...d3.group(rel.filter((r) => r.dpto_cod), (r) => r.dpto_cod)].map(([cod, v]) => {
+      const fs = top(v.flatMap((r) => (r.fenomenos ? r.fenomenos.split('; ') : [])));
+      const ms = top(v.filter((r) => r.mpio).map((r) => r.mpio));
+      const nf = v[0].con_fen == null ? null : d3.sum(v, (r) => r.con_fen);
+      return { dpto_cod: cod, dpto: v[0].dpto, relatos: v.length, pct_org: tot ? v.length / tot : 0,
+        relatos_dpto: porDpto.get(cod) || 0, pct_dpto: porDpto.get(cod) ? v.length / porDpto.get(cod) : null,
+        fenomeno: v[0].fen_elegido, relatos_fen: nf, pct_fen: nf == null ? null : nf / v.length,
+        fen_predominante: fs.length ? fs[0][0] : 'Sin fenómeno identificado',
+        fenomenos: fs.slice(0, 3).map(([k, n]) => `${k} (${n})`).join('; ') || 'Sin fenómeno identificado',
+        municipios: ms.slice(0, 3).map(([k, n]) => `${k} (${n})`).join('; ') || 'Sin municipio identificado' };
+    }).sort((a, b) => (b.relatos_fen ?? 0) - (a.relatos_fen ?? 0) || b.relatos - a.relatos || a.dpto.localeCompare(b.dpto));
+  },
+});
+
+dash.calc('org_mpios', {
+  inputs: ['org_rel', 'org_fen'],
+  title: 'Municipios de la organización',
+  description: 'Por municipio (cabecera DIVIPOLA): relatos donde se nombra la organización elegida y relatos con el fenómeno elegido.',
+  fn: (rel, fenes) => {
+    const rango = new Map(fenes.map((f, i) => [f.fenomeno, i]));
+    return [...d3.group(rel.filter((r) => r.mpio_cod && r.lat != null), (r) => r.mpio_cod)].map(([cod, v]) => {
+      const fs = [...d3.rollup(v.flatMap((r) => (r.fenomenos ? r.fenomenos.split('; ') : [])), (x) => x.length, (x) => x)]
+        .sort((a, b) => b[1] - a[1] || rango.get(a[0]) - rango.get(b[0]));
+      return { mpio_cod: cod, mpio: v[0].mpio, dpto: v[0].dpto, lat: v[0].lat, lon: v[0].lon, relatos: v.length,
+        relatos_fen: v[0].con_fen == null ? null : d3.sum(v, (r) => r.con_fen), fen_predominante: fs.length ? fs[0][0] : 'Sin fenómeno identificado' };
+    }).sort((a, b) => b.relatos - a.relatos || a.mpio_cod.localeCompare(b.mpio_cod));
+  },
+});
+
+dash.calc('org_mapa_kpi', {
+  inputs: ['org_rel', 'org_opciones'],
+  title: 'Resumen del mapa por organización',
+  description: 'Relatos de la organización elegida, cuántos tienen territorio identificado y en cuántos aparece el fenómeno elegido.',
+  fn: (rel, opciones) => {
+    const p = dash.params();
+    const clave = opciones.some((o) => o.clave === p.org_sel) ? p.org_sel : ((opciones.find((o) => !o.clave.startsWith('__')) || opciones[0] || {}).clave);
+    const o = opciones.find((x) => x.clave === clave) || {};
+    const conT = rel.filter((r) => r.dpto_cod);
+    const fen = rel.length ? rel[0].fen_elegido : null;
+    return [{ clave: clave || null, organizacion: o.organizacion || null, vista: p.org_vista === 'impacto' ? 'impacto' : 'densidad', fenomeno: fen,
+      relatos: rel.length, con_territorio: conT.length, sin_territorio: rel.length - conT.length,
+      dptos: new Set(conT.map((r) => r.dpto_cod)).size, mpios: new Set(rel.filter((r) => r.mpio_cod).map((r) => r.mpio_cod)).size,
+      relatos_fen: rel.length && rel[0].con_fen != null ? d3.sum(rel, (r) => r.con_fen) : null }];
+  },
+});
 </script>
 <script>// Filtros, pestañas, impresión; secciones 1 (Indicadores) y 2 (Fenómenos)
 (function () {
@@ -925,9 +1075,29 @@ dash.calc('org_mes', {
   }
   tabs.forEach((t) => t.addEventListener('click', () => open(t.dataset.tab)));
   open((location.hash || '').slice(1) || 'indicadores');
-  let abierta = null;
-  window.addEventListener('beforeprint', () => { if (abierta == null) abierta = (secs.find((s) => !s.hidden) || {}).id; secs.forEach((s) => { s.hidden = false; }); });
-  window.addEventListener('afterprint', () => { if (abierta) open(abierta); abierta = null; });
+  // Sub-pestañas dentro de una sección (p. ej. 8 · Organizaciones: «Resumen» y «Mapa por organización»).
+  const subGrupos = [...document.querySelectorAll('[data-subtabs]')].map((nav) => {
+    const bts = [...nav.querySelectorAll('[data-subtab]')];
+    const panels = bts.map((b) => document.getElementById(b.dataset.subtab)).filter(Boolean);
+    const abrir = (id) => {
+      panels.forEach((p) => { p.hidden = p.id !== id; });
+      bts.forEach((b) => b.setAttribute('aria-selected', b.dataset.subtab === id ? 'true' : 'false'));
+    };
+    bts.forEach((b) => b.addEventListener('click', () => abrir(b.dataset.subtab)));
+    abrir(bts[0].dataset.subtab);
+    return { panels, abrir, actual: () => (panels.find((p) => !p.hidden) || panels[0]).id };
+  });
+  let abierta = null, subAbiertas = null;
+  window.addEventListener('beforeprint', () => {
+    if (abierta == null) { abierta = (secs.find((s) => !s.hidden) || {}).id; subAbiertas = subGrupos.map((g) => g.actual()); }
+    secs.forEach((s) => { s.hidden = false; });
+    subGrupos.forEach((g) => g.panels.forEach((p) => { p.hidden = false; }));
+  });
+  window.addEventListener('afterprint', () => {
+    if (abierta) open(abierta);
+    if (subAbiertas) subGrupos.forEach((g, i) => g.abrir(subAbiertas[i]));
+    abierta = null; subAbiertas = null;
+  });
 
   // Selects locales que usan parámetros
   const bindSel = (id, name, def) => document.querySelectorAll('#' + id).forEach((sel) => {
@@ -1363,6 +1533,127 @@ dash.calc('org_mes', {
       const tr = document.createElement('tr');
       G.td(tr, r.organizacion); G.td(tr, r.tipologia); G.td(tr, G.int(r.relatos), 1); G.td(tr, G.d2(r.conf_media), 1); G.td(tr, G.pct0(r.pct_genera), 1);
       G.td(tr, r.fenomenos); G.td(tr, r.territorios); G.td(tr, r.mecanismos); G.td(tr, r.periodo);
+      tb.appendChild(tr);
+    });
+  });
+
+  // ---- Pestaña «Mapa por organización» ----
+  const P = () => dash.params();
+  const vista = () => (P().org_vista === 'impacto' ? 'impacto' : 'densidad');
+  const kpiMapa = () => { const d = dash.data('org_mapa_kpi'); return d.status === 'ok' ? d.data[0] : {}; };
+  const modoFen = () => { const k = kpiMapa(); return vista() === 'impacto' && k.fenomeno && k.fenomeno !== '__pred__' ? 'fen' : vista() === 'impacto' ? 'pred' : 'dens'; };
+
+  dash.draw('sel_org_mapa', (sel) => {
+    const o = dash.data('org_opciones');
+    const opts = o.status === 'ok' ? o.data.map((r) => [r.clave, `${r.organizacion} · ${G.int(r.relatos)} relatos`]) : [];
+    if (!opts.length) opts.push(['', 'Sin organizaciones nombradas en la selección']);
+    if (document.activeElement !== sel) G.setSel(sel, opts, kpiMapa().clave || '');
+    sel.onchange = () => dash.setParams({ org_sel: sel.value });
+  });
+  dash.draw('sel_org_fen', (sel) => {
+    const f = dash.data('org_fen');
+    const opts = f.status === 'ok' ? f.data.map((r) => [r.fenomeno, `${r.fenomeno} · ${G.int(r.relatos)} (${G.pct0(r.pct)})`]) : [];
+    if (opts.length) opts.unshift(['__pred__', 'Fenómeno predominante en cada zona']);
+    else opts.push(['', 'Sin fenómenos identificados']);
+    if (document.activeElement !== sel) G.setSel(sel, opts, kpiMapa().fenomeno || '');
+    sel.onchange = () => dash.setParams({ org_fen: sel.value });
+  });
+  document.querySelectorAll('#sel-org-vista').forEach((sel) => {
+    sel.value = vista();
+    sel.addEventListener('change', () => dash.setParams({ org_vista: sel.value }));
+  });
+  // Mostrar u ocultar los controles y textos que dependen de la visualización elegida.
+  dash.onData(() => {
+    const imp = vista() === 'impacto';
+    document.querySelectorAll('#sel-org-vista').forEach((s) => { if (document.activeElement !== s) s.value = vista(); });
+    document.querySelectorAll('#org-fen-lbl, #org-vista-impacto').forEach((e) => { if (e.hidden === imp) e.hidden = !imp; });
+    document.querySelectorAll('#org-vista-densidad').forEach((e) => { if (e.hidden !== imp) e.hidden = imp; });
+    const conFen = modoFen() === 'fen';
+    document.querySelectorAll('#org-zonas-fen').forEach((e) => { if (e.hidden === conFen) e.hidden = !conFen; });
+  });
+
+  dash.draw('org_mapa_res', (el) => G.text(el, ['org_mapa_kpi'], () => {
+    const k = kpiMapa();
+    if (!k.relatos) return 'Ninguna organización nombrada en los relatos del periodo y territorio elegidos.';
+    let t = `${k.organizacion}: ${G.int(k.relatos)} ${k.relatos === 1 ? 'relato' : 'relatos'} en la selección; ${G.int(k.con_territorio)} con territorio identificado, en ${G.int(k.dptos)} ${k.dptos === 1 ? 'departamento' : 'departamentos'} y ${G.int(k.mpios)} ${k.mpios === 1 ? 'municipio' : 'municipios'}`;
+    t += k.sin_territorio ? ` (${G.int(k.sin_territorio)} sin territorio no aparecen en el mapa).` : '.';
+    if (modoFen() === 'fen') t += ` «${k.fenomeno}» aparece en ${G.int(k.relatos_fen)} de ellos (${G.pct0(k.relatos_fen / k.relatos)}).`;
+    return t;
+  }));
+
+  dash.draw('org_mapa', (el) => {
+    if (!G.ready(el, ['org_zonas', 'org_mpios', 'geo', 'org_fen'])) return;
+    const fc = dash.data('geo').data, zonas = dash.data('org_zonas').data, mpios = dash.data('org_mpios').data;
+    const modo = modoFen();
+    const w = G.width(el), h = Math.round(Math.min(560, Math.max(360, w * 1.15)));
+    const main = { type: 'FeatureCollection', features: fc.features.filter((f) => f.properties.dpto_cod !== '88') };
+    const proj = d3.geoMercator().fitExtent([[6, 6], [w - 6, h - 40]], main);
+    const path = d3.geoPath(proj);
+    const k = kpiMapa();
+    const svg = G.svg(el, w, h, `Mapa de concentración de ${k.organizacion || 'la organización'}`);
+    const tip = G.tip(el);
+    const by = new Map(zonas.map((r) => [r.dpto_cod, r]));
+    const val = (r) => (modo === 'fen' ? r.relatos_fen || 0 : r.relatos);
+    const vmax = d3.max(zonas, val) || 1;
+    const hue = modo === 'fen' ? G.oc[2] : G.oc[0];
+    // Fenómeno predominante: colores fijos por fenómeno según su frecuencia en la organización (5 + «Otros»).
+    const fenes = dash.data('org_fen').data.map((f) => f.fenomeno);
+    const C = dash.colors || G.oc;
+    const catColor = (f) => { const i = fenes.indexOf(f); return i >= 0 && i < 5 ? C[i] : 'var(--cds-chart-muted)'; };
+    const tipZona = (r) => {
+      const l = [r.dpto, `${G.int(r.relatos)} ${r.relatos === 1 ? 'relato' : 'relatos'} con la organización (${G.pct0(r.pct_org)} de la organización)`,
+        `${G.pct(r.pct_dpto || 0)} de los ${G.int(r.relatos_dpto)} relatos del departamento`];
+      if (modo === 'fen') l.push(`${G.int(r.relatos_fen)} con ${r.fenomeno} (${G.pct0(r.pct_fen)})`);
+      else l.push(`Predomina: ${r.fen_predominante}`);
+      l.push(`Municipios: ${r.municipios}`);
+      if (r.relatos < 3) l.push('Pocos relatos: interpretar con cautela');
+      return l;
+    };
+    svg.append('g').selectAll('path').data(main.features).join('path').attr('d', path)
+      .style('stroke', 'var(--color-border-line)').attr('stroke-width', 0.7)
+      .style('fill', (f) => { const r = by.get(f.properties.dpto_cod); if (!r || !val(r)) return 'var(--color-panel)'; return modo === 'pred' ? catColor(r.fen_predominante) : hue; })
+      .attr('fill-opacity', (f) => { const r = by.get(f.properties.dpto_cod); if (!r || !val(r)) return 1; return modo === 'pred' ? 0.85 : 0.15 + 0.8 * Math.sqrt(val(r) / vmax); })
+      .on('pointermove', (ev, f) => { const r = by.get(f.properties.dpto_cod); tip.show(ev, r ? tipZona(r) : [f.properties.nombre, 'Sin relatos de la organización']); })
+      .on('pointerleave', () => tip.hide());
+    // Municipios: círculos claros con borde oscuro, legibles sobre cualquier color de fondo.
+    const mval = (d) => (modo === 'fen' ? d.relatos_fen || 0 : d.relatos);
+    const pts = mpios.filter((d) => d.mpio_cod.slice(0, 2) !== '88' && mval(d) > 0);
+    const rs = d3.scaleSqrt().domain([0, d3.max(pts, mval) || 1]).range([0, Math.min(20, w / 22)]);
+    const rr = (d) => Math.max(3.5, rs(mval(d)));
+    svg.append('g').selectAll('circle').data(pts).join('circle')
+      .attr('cx', (d) => proj([d.lon, d.lat])[0]).attr('cy', (d) => proj([d.lon, d.lat])[1]).attr('r', rr)
+      .style('fill', 'var(--color-bg)').attr('fill-opacity', 0.8).style('stroke', 'var(--color-fg)').attr('stroke-width', 1.2)
+      .on('pointermove', (ev, d) => tip.show(ev, [`${d.mpio} (${d.mpio_cod})`, d.dpto, `${G.int(d.relatos)} ${d.relatos === 1 ? 'relato' : 'relatos'} con la organización`,
+        modo === 'fen' ? `${G.int(d.relatos_fen)} con ${k.fenomeno}` : `Predomina: ${d.fen_predominante}`]))
+      .on('pointerleave', () => tip.hide());
+    svg.append('g').selectAll('text').data(pts.slice().sort((a, b) => mval(b) - mval(a)).slice(0, 4)).join('text').attr('class', 'lbl')
+      .attr('x', (d) => proj([d.lon, d.lat])[0] + rr(d) + 3).attr('y', (d) => proj([d.lon, d.lat])[1] + 4)
+      .text((d) => `${d.mpio} ${G.int(mval(d))}`);
+    if (!zonas.length) svg.append('text').attr('class', 'lbl').attr('x', w / 2).attr('y', h / 2).attr('text-anchor', 'middle').text('Sin relatos con territorio para esta selección');
+    // Leyenda
+    const lg = d3.select(el).append('div').attr('class', 'gic-legend');
+    if (modo === 'pred') {
+      fenes.slice(0, 5).forEach((f, i) => { const s = lg.append('span'); s.append('i').attr('class', 'sw').style('background', C[i]); s.append('span').text(f); });
+      if (fenes.length > 5) { const s = lg.append('span'); s.append('i').attr('class', 'sw').style('background', 'var(--cds-chart-muted)'); s.append('span').text('Otros'); }
+    } else {
+      lg.append('span').text(modo === 'fen' ? `Relatos con ${k.fenomeno}:` : 'Relatos con la organización:');
+      const steps = [...new Set([1, Math.round(vmax / 2), vmax].filter((v) => v >= 1))];
+      steps.forEach((v) => { const s = lg.append('span'); s.append('i').attr('class', 'sw').style('background', hue).style('opacity', 0.15 + 0.8 * Math.sqrt(v / vmax)); s.append('span').text(G.int(v)); });
+    }
+    const s = lg.append('span'); s.append('i').attr('class', 'dot').style('border-color', 'var(--color-fg)'); s.append('span').text('municipio (tamaño = relatos)');
+  });
+
+  dash.draw('org_zonas_tabla', (tb) => {
+    if (!G.ready(tb, ['org_zonas'], { tag: 'tr' })) return;
+    tb.replaceChildren();
+    const rows = dash.data('org_zonas').data;
+    const conFen = modoFen() === 'fen';
+    if (!rows.length) return G.emptyRow(tb, conFen ? 6 : 5, 'Sin relatos con territorio identificado para esta organización en la selección.');
+    rows.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.dpto_cod;
+      G.td(tr, r.dpto); G.td(tr, G.int(r.relatos), 1); G.td(tr, G.pct0(r.pct_org), 1);
+      if (conFen) G.td(tr, `${G.int(r.relatos_fen)} (${G.pct0(r.pct_fen)})`, 1);
+      G.td(tr, r.fenomenos); G.td(tr, r.municipios);
       tb.appendChild(tr);
     });
   });

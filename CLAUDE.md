@@ -28,7 +28,14 @@ Este archivo da a Claude (o a cualquier asistente) el contexto y las reglas con 
      amplios, poca historia — **ADR 0016**) junto con las «otras predicciones»: probabilidad de generar caso,
      tiempo hasta el cierre, relatos abiertos y composición futura de fenómenos. Reescrita en lenguaje sencillo a
      pedido del usuario.
-  8. Organizaciones criminales identificadas.
+  8. Organizaciones criminales identificadas. Desde 2026-12-11 tiene dos sub-pestañas (`data-subtabs`/`data-subsec`,
+     manejadas en `p1.js`): «Resumen» (KPIs, barras, tabla de perfil) y «Mapa por organización» (`p5.js`, calcs
+     `org_opciones`/`org_fen`/`org_rel`/`org_zonas`/`org_mpios`/`org_mapa_kpi`; parámetros `org_sel`, `org_vista`,
+     `org_fen`). El mapa tiene un selector de organización (dinámico: las que traen los datos, sin
+     agrupaciones fijas, más «Todas las organizaciones nombradas») y dos
+     vistas: densidad de la organización por departamento/municipio, o impacto de un fenómeno asociado (o el
+     fenómeno predominante por zona). Todos los fenómenos se tratan igual, sin exclusiones fijas (decisión del
+     usuario); por defecto se elige el más frecuente de la organización.
 - El plan mayor del usuario es una app Streamlit sobre DuckDB (tablas «oro», autenticación, exportación); este
   proyecto es la versión de reporte y no la incluye.
 

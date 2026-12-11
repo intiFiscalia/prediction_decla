@@ -44,9 +44,29 @@
   }
   tabs.forEach((t) => t.addEventListener('click', () => open(t.dataset.tab)));
   open((location.hash || '').slice(1) || 'indicadores');
-  let abierta = null;
-  window.addEventListener('beforeprint', () => { if (abierta == null) abierta = (secs.find((s) => !s.hidden) || {}).id; secs.forEach((s) => { s.hidden = false; }); });
-  window.addEventListener('afterprint', () => { if (abierta) open(abierta); abierta = null; });
+  // Sub-pestañas dentro de una sección (p. ej. 8 · Organizaciones: «Resumen» y «Mapa por organización»).
+  const subGrupos = [...document.querySelectorAll('[data-subtabs]')].map((nav) => {
+    const bts = [...nav.querySelectorAll('[data-subtab]')];
+    const panels = bts.map((b) => document.getElementById(b.dataset.subtab)).filter(Boolean);
+    const abrir = (id) => {
+      panels.forEach((p) => { p.hidden = p.id !== id; });
+      bts.forEach((b) => b.setAttribute('aria-selected', b.dataset.subtab === id ? 'true' : 'false'));
+    };
+    bts.forEach((b) => b.addEventListener('click', () => abrir(b.dataset.subtab)));
+    abrir(bts[0].dataset.subtab);
+    return { panels, abrir, actual: () => (panels.find((p) => !p.hidden) || panels[0]).id };
+  });
+  let abierta = null, subAbiertas = null;
+  window.addEventListener('beforeprint', () => {
+    if (abierta == null) { abierta = (secs.find((s) => !s.hidden) || {}).id; subAbiertas = subGrupos.map((g) => g.actual()); }
+    secs.forEach((s) => { s.hidden = false; });
+    subGrupos.forEach((g) => g.panels.forEach((p) => { p.hidden = false; }));
+  });
+  window.addEventListener('afterprint', () => {
+    if (abierta) open(abierta);
+    if (subAbiertas) subGrupos.forEach((g, i) => g.abrir(subAbiertas[i]));
+    abierta = null; subAbiertas = null;
+  });
 
   // Selects locales que usan parámetros
   const bindSel = (id, name, def) => document.querySelectorAll('#' + id).forEach((sel) => {

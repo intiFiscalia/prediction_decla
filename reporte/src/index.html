@@ -277,27 +277,55 @@
   <section class="gic-sec" id="organizaciones" data-sec hidden>
     <h2>8 · Organizaciones criminales identificadas</h2>
     <p class="gic-lead2">Organizaciones registradas en <i>GrupoEstructura</i>/<i>Estructura</i> o nombradas en el relato (reglas, confianza 0,6–0,8). Una mención no prueba pertenencia ni responsabilidad.</p>
-    <div class="gic-kpis">
-      <div class="gic-card" id="org-k1"><div class="gic-kl">Relatos con organización nombrada</div><div class="gic-kv" data-draw="o_rel" data-source="org_kpi" data-field="relatos_nombrada" data-row="0">—</div><div class="gic-ks"><span data-draw="o_pct" data-source="org_kpi" data-field="pct_nombrada" data-row="0">—</span> de los relatos</div></div>
-      <div class="gic-card" id="org-k2"><div class="gic-kl">Organizaciones distintas</div><div class="gic-kv" data-draw="o_dist" data-source="org_kpi" data-field="orgs_distintas" data-row="0">—</div><div class="gic-ks">Sin contar menciones genéricas</div></div>
-      <div class="gic-card" id="org-k3"><div class="gic-kl">Con vínculo transnacional</div><div class="gic-kv" data-draw="o_trans" data-source="org_kpi" data-field="pct_transnacional" data-row="0">—</div><div class="gic-ks">Organización transnacional o país extranjero</div></div>
-      <div class="gic-card" id="org-k4"><div class="gic-kl">Solo identificadas en el relato</div><div class="gic-kv" data-draw="o_regla" data-source="org_kpi" data-field="pct_solo_relato" data-row="0">—</div><div class="gic-ks">No registradas en la estructura</div></div>
-      <div class="gic-card" id="org-k5"><div class="gic-kl">Concentración (3 principales)</div><div class="gic-kv" data-draw="o_top3" data-source="org_kpi" data-field="pct_top3" data-row="0">—</div><div class="gic-ks">De los relatos con organización nombrada</div></div>
+    <nav class="gic-subtabs" role="tablist" aria-label="Vistas de organizaciones" data-subtabs>
+      <button type="button" role="tab" data-subtab="org-resumen">Resumen</button>
+      <button type="button" role="tab" data-subtab="org-mapa-panel">Mapa por organización</button>
+    </nav>
+    <div id="org-resumen" role="tabpanel" data-subsec>
+      <div class="gic-kpis">
+        <div class="gic-card" id="org-k1"><div class="gic-kl">Relatos con organización nombrada</div><div class="gic-kv" data-draw="o_rel" data-source="org_kpi" data-field="relatos_nombrada" data-row="0">—</div><div class="gic-ks"><span data-draw="o_pct" data-source="org_kpi" data-field="pct_nombrada" data-row="0">—</span> de los relatos</div></div>
+        <div class="gic-card" id="org-k2"><div class="gic-kl">Organizaciones distintas</div><div class="gic-kv" data-draw="o_dist" data-source="org_kpi" data-field="orgs_distintas" data-row="0">—</div><div class="gic-ks">Sin contar menciones genéricas</div></div>
+        <div class="gic-card" id="org-k3"><div class="gic-kl">Con vínculo transnacional</div><div class="gic-kv" data-draw="o_trans" data-source="org_kpi" data-field="pct_transnacional" data-row="0">—</div><div class="gic-ks">Organización transnacional o país extranjero</div></div>
+        <div class="gic-card" id="org-k4"><div class="gic-kl">Solo identificadas en el relato</div><div class="gic-kv" data-draw="o_regla" data-source="org_kpi" data-field="pct_solo_relato" data-row="0">—</div><div class="gic-ks">No registradas en la estructura</div></div>
+        <div class="gic-card" id="org-k5"><div class="gic-kl">Concentración (3 principales)</div><div class="gic-kv" data-draw="o_top3" data-source="org_kpi" data-field="pct_top3" data-row="0">—</div><div class="gic-ks">De los relatos con organización nombrada</div></div>
+      </div>
+      <div class="gic-legend">
+        <span><i class="sw" style="background:var(--gic-o1)"></i>registrado</span>
+        <span><i class="sw" style="background:var(--gic-o2)"></i>extraído_regla</span>
+      </div>
+      <h3 id="org-bar-t">Relatos por organización y origen</h3>
+      <div class="gic-chart gic-tall" id="org-bar" data-draw="org_bar" data-source="orgs"></div>
+      <div class="gic-grid2">
+        <div><h3 id="org-tipo-t">Por tipología</h3><div class="gic-chart" id="org-tipo" data-draw="org_tipo" data-source="org_tipo"></div></div>
+        <div><h3 id="org-mes-t">Relatos con organización nombrada, por mes</h3><div class="gic-chart" id="org-mes" data-draw="org_mes" data-source="org_mes"></div></div>
+      </div>
+      <h3 id="org-tabla-t">Perfil por organización</h3>
+      <div class="gic-scroll"><table class="gic-table" id="org-tabla" data-source="orgs" data-row-key="organizacion">
+        <thead><tr><th data-field="organizacion">Organización</th><th data-field="tipologia">Tipología</th><th data-field="relatos">Relatos</th><th data-field="conf_media">Confianza media</th><th data-field="pct_genera">% genera caso</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="territorios">Territorios</th><th data-field="mecanismos">Mecanismos</th><th data-field="periodo">Periodo</th></tr></thead>
+        <tbody data-draw="org_tabla"></tbody></table></div>
+  
     </div>
-    <div class="gic-legend">
-      <span><i class="sw" style="background:var(--gic-o1)"></i>registrado</span>
-      <span><i class="sw" style="background:var(--gic-o2)"></i>extraído_regla</span>
+    <div id="org-mapa-panel" role="tabpanel" data-subsec hidden>
+      <p class="gic-note">Muestra en qué zonas se concentran los relatos donde se nombra la organización elegida. Se ubica cada relato en el lugar de los hechos registrado (o, si falta, el que se identificó en el texto). Aplican los filtros de periodo y territorio de arriba. Son pocos relatos por organización: una zona con 1 o 2 relatos no indica por sí sola presencia de la organización, y una zona vacía no indica ausencia.</p>
+      <div class="gic-filters">
+        <label>Organización criminal <select class="dash-select" data-draw="sel_org_mapa" aria-label="Organización criminal" data-source="org_opciones"></select></label>
+        <label>Visualización <select class="dash-select" id="sel-org-vista" aria-label="Visualización del mapa">
+          <option value="densidad">Densidad de la organización</option><option value="impacto">Impacto del fenómeno asociado</option>
+        </select></label>
+        <label id="org-fen-lbl" hidden>Fenómeno asociado <select class="dash-select" data-draw="sel_org_fen" aria-label="Fenómeno asociado" data-source="org_fen"></select></label>
+      </div>
+      <p class="gic-note" id="org-vista-densidad"><b>Densidad:</b> el color de cada departamento indica cuántos relatos nombran a la organización (más oscuro = más relatos); los círculos son los municipios, del tamaño de su número de relatos.</p>
+      <p class="gic-note" id="org-vista-impacto" hidden><b>Impacto del fenómeno:</b> el color indica en cuántos relatos de la organización aparece además el fenómeno elegido, por departamento; los círculos son los municipios. Con «Fenómeno predominante en cada zona», el color muestra cuál es el fenómeno más frecuente entre los relatos de la organización en cada departamento.</p>
+      <p class="gic-note" data-draw="org_mapa_res" data-source="org_mapa_kpi">—</p>
+      <div class="gic-grid-mapa">
+        <div><h3 id="org-mapa-t">Mapa de concentración</h3><div class="gic-chart gic-map" id="org-mapa" data-draw="org_mapa" data-source="org_zonas org_mpios geo"></div></div>
+        <div><h3 id="org-zonas-t">Zonas con más relatos</h3>
+          <div class="gic-scroll"><table class="gic-table" id="org-zonas" data-source="org_zonas" data-row-key="dpto_cod">
+            <thead><tr><th data-field="dpto">Departamento</th><th data-field="relatos">Relatos con la organización</th><th data-field="pct_org">% de la organización</th><th data-field="relatos_fen" id="org-zonas-fen" hidden>Con el fenómeno elegido</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="municipios">Municipios</th></tr></thead>
+            <tbody data-draw="org_zonas_tabla"></tbody></table></div>
+        </div>
+      </div>
     </div>
-    <h3 id="org-bar-t">Relatos por organización y origen</h3>
-    <div class="gic-chart gic-tall" id="org-bar" data-draw="org_bar" data-source="orgs"></div>
-    <div class="gic-grid2">
-      <div><h3 id="org-tipo-t">Por tipología</h3><div class="gic-chart" id="org-tipo" data-draw="org_tipo" data-source="org_tipo"></div></div>
-      <div><h3 id="org-mes-t">Relatos con organización nombrada, por mes</h3><div class="gic-chart" id="org-mes" data-draw="org_mes" data-source="org_mes"></div></div>
-    </div>
-    <h3 id="org-tabla-t">Perfil por organización</h3>
-    <div class="gic-scroll"><table class="gic-table" id="org-tabla" data-source="orgs" data-row-key="organizacion">
-      <thead><tr><th data-field="organizacion">Organización</th><th data-field="tipologia">Tipología</th><th data-field="relatos">Relatos</th><th data-field="conf_media">Confianza media</th><th data-field="pct_genera">% genera caso</th><th data-field="fenomenos">Fenómenos asociados</th><th data-field="territorios">Territorios</th><th data-field="mecanismos">Mecanismos</th><th data-field="periodo">Periodo</th></tr></thead>
-      <tbody data-draw="org_tabla"></tbody></table></div>
   </section>
 
   <details class="gic-det" id="notas"><summary>Fuente, método y limitaciones</summary>
